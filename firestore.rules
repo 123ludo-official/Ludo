@@ -1,0 +1,346 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() > 0 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_.-]+$');
+    }
+
+    function baseUserKeys() {
+      return [
+        'userId',
+        'displayName',
+        'avatarId',
+        'coins',
+        'gems',
+        'level',
+        'xp',
+        'games',
+        'wins',
+        'losses',
+        'dailyXpDate',
+        'dailyXpEarned',
+        'dailyRewardDay',
+        'dailyRewardLastDate',
+        'dailyRewardMonthKey',
+        'dailyTaskDate',
+        'dailyTaskPlayed',
+        'dailyTaskWins',
+        'dailyTaskClassicQuick',
+        'dailyTaskKills',
+        'dailyTaskUndo',
+        'dailyTaskClaimedIds',
+        'dailyTaskAllClaimed',
+        'ownedCosmetics',
+        'equippedDice',
+        'equippedToken',
+        'equippedTheme',
+        'tableSurface',
+        'soundEnabled',
+        'musicEnabled',
+        'hapticsEnabled',
+        'botSpeedMs',
+        'smartBot',
+        'undoEnabled',
+        'createdAt',
+        'updatedAt'
+      ];
+    }
+
+    function allowedUserKeys() {
+      return [
+        'userId',
+        'displayName',
+        'avatarId',
+        'coins',
+        'gems',
+        'level',
+        'xp',
+        'games',
+        'wins',
+        'losses',
+        'jackarooGames',
+        'jackarooWins',
+        'giftsSent',
+        'vipTier',
+        'vipDailyClaimDate',
+        'voiceEffect',
+        'claimedAchievements',
+        'dailyXpDate',
+        'dailyXpEarned',
+        'dailyRewardDay',
+        'dailyRewardLastDate',
+        'dailyRewardMonthKey',
+        'dailyTaskDate',
+        'dailyTaskPlayed',
+        'dailyTaskWins',
+        'dailyTaskClassicQuick',
+        'dailyTaskKills',
+        'dailyTaskUndo',
+        'dailyTaskClaimedIds',
+        'dailyTaskAllClaimed',
+        'ownedCosmetics',
+        'equippedDice',
+        'equippedToken',
+        'equippedTheme',
+        'tableSurface',
+        'soundEnabled',
+        'musicEnabled',
+        'hapticsEnabled',
+        'botSpeedMs',
+        'smartBot',
+        'undoEnabled',
+        'createdAt',
+        'updatedAt'
+      ];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(baseUserKeys()) &&
+        data.keys().hasOnly(allowedUserKeys()) &&
+        data.userId is string && data.userId == userId &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32 &&
+        data.avatarId is int && data.avatarId >= 0 && data.avatarId <= 7 &&
+        data.coins is int && data.coins >= 0 && data.coins <= 100000000 &&
+        data.gems is int && data.gems >= 0 && data.gems <= 1000000 &&
+        data.level is int && data.level >= 1 && data.level <= 100 &&
+        data.xp is int && data.xp >= 0 && data.xp <= 10000000 &&
+        data.games is int && data.games >= 0 && data.games <= 1000000 &&
+        data.wins is int && data.wins >= 0 && data.wins <= 1000000 &&
+        data.losses is int && data.losses >= 0 && data.losses <= 1000000 &&
+        (!('jackarooGames' in data) || (data.jackarooGames is int && data.jackarooGames >= 0 && data.jackarooGames <= 1000000)) &&
+        (!('jackarooWins' in data) || (data.jackarooWins is int && data.jackarooWins >= 0 && data.jackarooWins <= 1000000)) &&
+        (!('giftsSent' in data) || (data.giftsSent is int && data.giftsSent >= 0 && data.giftsSent <= 1000000)) &&
+        (!('vipTier' in data) || (data.vipTier is string && data.vipTier in ['none', 'knight', 'baron'])) &&
+        (!('vipDailyClaimDate' in data) || (data.vipDailyClaimDate is string && data.vipDailyClaimDate.size() <= 20)) &&
+        (!('voiceEffect' in data) || (data.voiceEffect is string && data.voiceEffect.size() >= 1 && data.voiceEffect.size() <= 20)) &&
+        (!('claimedAchievements' in data) || (data.claimedAchievements is list && data.claimedAchievements.size() <= 20)) &&
+        data.dailyXpDate is string && data.dailyXpDate.size() <= 20 &&
+        data.dailyXpEarned is int && data.dailyXpEarned >= 0 && data.dailyXpEarned <= 2000 &&
+        data.dailyRewardDay is int && data.dailyRewardDay >= 0 && data.dailyRewardDay <= 7 &&
+        data.dailyRewardLastDate is string && data.dailyRewardLastDate.size() <= 20 &&
+        data.dailyRewardMonthKey is string && data.dailyRewardMonthKey.size() <= 20 &&
+        data.dailyTaskDate is string && data.dailyTaskDate.size() <= 20 &&
+        data.dailyTaskPlayed is int && data.dailyTaskPlayed >= 0 && data.dailyTaskPlayed <= 1000 &&
+        data.dailyTaskWins is int && data.dailyTaskWins >= 0 && data.dailyTaskWins <= 1000 &&
+        data.dailyTaskClassicQuick is int && data.dailyTaskClassicQuick >= 0 && data.dailyTaskClassicQuick <= 1000 &&
+        data.dailyTaskKills is int && data.dailyTaskKills >= 0 && data.dailyTaskKills <= 10000 &&
+        data.dailyTaskUndo is int && data.dailyTaskUndo >= 0 && data.dailyTaskUndo <= 1000 &&
+        data.dailyTaskClaimedIds is list && data.dailyTaskClaimedIds.size() <= 10 &&
+        data.dailyTaskAllClaimed is bool &&
+        data.ownedCosmetics is list && data.ownedCosmetics.size() >= 1 && data.ownedCosmetics.size() <= 64 &&
+        data.equippedDice is string && data.equippedDice.size() >= 1 && data.equippedDice.size() <= 40 &&
+        data.equippedToken is string && data.equippedToken.size() >= 1 && data.equippedToken.size() <= 40 &&
+        data.equippedTheme is string && data.equippedTheme.size() >= 1 && data.equippedTheme.size() <= 40 &&
+        data.tableSurface is string && data.tableSurface in ['walnut', 'emerald_felt', 'ivory_marble'] &&
+        data.soundEnabled is bool &&
+        data.musicEnabled is bool &&
+        data.hapticsEnabled is bool &&
+        data.botSpeedMs is int && data.botSpeedMs >= 150 && data.botSpeedMs <= 2000 &&
+        data.smartBot is bool &&
+        data.undoEnabled is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function matchKeys() {
+      return [
+        'userId',
+        'mode',
+        'matchType',
+        'won',
+        'winnerName',
+        'turns',
+        'rolls',
+        'captures',
+        'durationSec',
+        'coinsDelta',
+        'xpDelta',
+        'createdAt'
+      ];
+    }
+
+    function isValidMatchRecord(data, userId) {
+      return data.keys().hasAll(matchKeys()) &&
+        data.keys().hasOnly(matchKeys()) &&
+        data.userId is string && data.userId == userId &&
+        data.mode is string && data.mode in ['classic', 'arrow', 'quick', 'master', 'jackaroo_basic', 'jackaroo_complex', 'jackaroo_quick'] &&
+        data.matchType is string && data.matchType in ['bot', 'local2', 'local4', 'team2v2', 'jackaroo_team'] &&
+        data.won is bool &&
+        data.winnerName is string && data.winnerName.size() >= 1 && data.winnerName.size() <= 40 &&
+        data.turns is int && data.turns >= 0 && data.turns <= 5000 &&
+        data.rolls is int && data.rolls >= 0 && data.rolls <= 10000 &&
+        data.captures is int && data.captures >= 0 && data.captures <= 500 &&
+        data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 86400 &&
+        data.coinsDelta is int && data.coinsDelta >= -1000000 && data.coinsDelta <= 1000000 &&
+        data.xpDelta is int && data.xpDelta >= 0 && data.xpDelta <= 10000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function baseVoiceRoomKeys() {
+      return ['hostId', 'hostName', 'title', 'topic', 'region', 'vipOnly', 'participantCount', 'createdAt', 'updatedAt'];
+    }
+
+    function allowedVoiceRoomKeys() {
+      return ['hostId', 'hostName', 'title', 'topic', 'region', 'vipOnly', 'participantCount', 'announcement', 'createdAt', 'updatedAt'];
+    }
+
+    function isValidVoiceRoom(data) {
+      return data.keys().hasAll(baseVoiceRoomKeys()) &&
+        data.keys().hasOnly(allowedVoiceRoomKeys()) &&
+        data.hostId is string && data.hostId.size() >= 1 && data.hostId.size() <= 128 &&
+        data.hostName is string && data.hostName.size() >= 1 && data.hostName.size() <= 32 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 40 &&
+        data.topic is string && data.topic.size() >= 1 && data.topic.size() <= 40 &&
+        data.region is string && data.region.size() >= 1 && data.region.size() <= 24 &&
+        data.vipOnly is bool &&
+        data.participantCount is int && data.participantCount >= 0 && data.participantCount <= 50 &&
+        (!('announcement' in data) || (data.announcement is string && data.announcement.size() <= 240)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function baseParticipantKeys() {
+      return ['userId', 'displayName', 'avatarId', 'vipTier', 'muted', 'voiceEffect', 'seatIndex', 'updatedAt'];
+    }
+
+    function allowedParticipantKeys() {
+      return ['userId', 'displayName', 'avatarId', 'vipTier', 'muted', 'voiceEffect', 'seatIndex', 'reactionId', 'reactionSeq', 'updatedAt'];
+    }
+
+    function isValidParticipant(data, uid) {
+      return data.keys().hasAll(baseParticipantKeys()) &&
+        data.keys().hasOnly(allowedParticipantKeys()) &&
+        data.userId is string && data.userId == uid &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 32 &&
+        data.avatarId is int && data.avatarId >= 0 && data.avatarId <= 7 &&
+        data.vipTier is string && data.vipTier in ['none', 'knight', 'baron'] &&
+        data.muted is bool &&
+        data.voiceEffect is string && data.voiceEffect.size() >= 1 && data.voiceEffect.size() <= 20 &&
+        data.seatIndex is int && data.seatIndex >= 0 && data.seatIndex <= 11 &&
+        (!('reactionId' in data) || (data.reactionId is string && data.reactionId.size() <= 32)) &&
+        (!('reactionSeq' in data) || (data.reactionSeq is int && data.reactionSeq >= 0)) &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function roomMessageKeys() {
+      return ['userId', 'senderName', 'vipTier', 'kind', 'text', 'giftId', 'giftCoins', 'createdAt'];
+    }
+
+    function isValidRoomMessage(data) {
+      return data.keys().hasAll(roomMessageKeys()) &&
+        data.keys().hasOnly(roomMessageKeys()) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 32 &&
+        data.vipTier is string && data.vipTier in ['none', 'knight', 'baron'] &&
+        data.kind is string && data.kind in ['chat', 'gift', 'sticker'] &&
+        data.text is string && data.text.size() >= 1 && data.text.size() <= 200 &&
+        data.giftId is string && data.giftId.size() <= 30 &&
+        data.giftCoins is int && data.giftCoins >= 0 && data.giftCoins <= 100000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function voiceClipKeys() {
+      return ['userId', 'senderName', 'audioB64', 'sampleRate', 'createdAt'];
+    }
+
+    function isValidVoiceClip(data) {
+      return data.keys().hasAll(voiceClipKeys()) &&
+        data.keys().hasOnly(voiceClipKeys()) &&
+        data.userId is string && data.userId == request.auth.uid &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 32 &&
+        data.audioB64 is string && data.audioB64.size() > 0 && data.audioB64.size() <= 16000 &&
+        data.sampleRate is int && data.sampleRate >= 8000 && data.sampleRate <= 16000 &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(request.resource.data, userId);
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(request.resource.data, userId) &&
+        request.resource.data.userId == resource.data.userId &&
+        request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /matches/{matchId} {
+        allow get: if isValidId(userId) && isValidId(matchId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId);
+        allow create: if isValidId(userId) &&
+          isValidId(matchId) &&
+          isOwner(userId) &&
+          isValidMatchRecord(request.resource.data, userId);
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(matchId) && isOwner(userId);
+      }
+    }
+
+    match /voiceRooms/{roomId} {
+      allow get: if isValidId(roomId) && isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isValidId(roomId) &&
+        isSignedIn() &&
+        request.resource.data.hostId == request.auth.uid &&
+        isValidVoiceRoom(request.resource.data);
+      allow update: if isValidId(roomId) &&
+        isSignedIn() &&
+        isValidVoiceRoom(request.resource.data) &&
+        request.resource.data.hostId == resource.data.hostId &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['participantCount', 'announcement', 'updatedAt']);
+      allow delete: if isValidId(roomId) && isSignedIn() && resource.data.hostId == request.auth.uid;
+
+      match /participants/{participantUid} {
+        allow get: if isValidId(roomId) && isValidId(participantUid) && isSignedIn();
+        allow list: if isValidId(roomId) && isSignedIn();
+        allow create, update: if isValidId(roomId) &&
+          isValidId(participantUid) &&
+          isOwner(participantUid) &&
+          isValidParticipant(request.resource.data, participantUid);
+        allow delete: if isValidId(roomId) && isValidId(participantUid) && isOwner(participantUid);
+      }
+
+      match /messages/{messageId} {
+        allow get: if isValidId(roomId) && isValidId(messageId) && isSignedIn();
+        allow list: if isValidId(roomId) && isSignedIn();
+        allow create: if isValidId(roomId) &&
+          isValidId(messageId) &&
+          isSignedIn() &&
+          isValidRoomMessage(request.resource.data);
+        allow update: if false;
+        allow delete: if isValidId(roomId) &&
+          isValidId(messageId) &&
+          isSignedIn() &&
+          resource.data.userId == request.auth.uid;
+      }
+
+      match /voiceClips/{clipId} {
+        allow get: if isValidId(roomId) && isValidId(clipId) && isSignedIn();
+        allow list: if isValidId(roomId) && isSignedIn();
+        allow create: if isValidId(roomId) &&
+          isValidId(clipId) &&
+          isSignedIn() &&
+          isValidVoiceClip(request.resource.data);
+        allow update: if false;
+        allow delete: if isValidId(roomId) &&
+          isValidId(clipId) &&
+          isSignedIn() &&
+          resource.data.userId == request.auth.uid;
+      }
+    }
+  }
+}

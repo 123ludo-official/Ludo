@@ -1,0 +1,152 @@
+<resources>
+    <string name="app_name">123 Ludo</string>
+
+    <!-- Authentication & Cloud -->
+    <string name="auth_title">123 LUDO</string>
+    <string name="auth_subtitle">Pakistan v2.0 • Tabletop Club</string>
+    <string name="auth_tagline">Handcrafted walnut &amp; ivory boards, Ludo &amp; Jackaroo tables, realistic dice physics, and live voice salons.</string>
+    <string name="auth_sign_in_google">Continue with Google (1-Click)</string>
+    <string name="auth_signing_in">Signing in with Google…</string>
+    <string name="auth_cloud_note">1-click instant Sign In &amp; Sign Up with your Google account — progress, VIP status, and history sync automatically.</string>
+    <string name="auth_cancelled">Sign-in was cancelled. Tap below to continue.</string>
+    <string name="auth_error_generic">Unable to sign in right now. Please check your connection and try again.</string>
+
+    <!-- Navigation -->
+    <string name="nav_lobby">Lobby</string>
+    <string name="nav_rooms">Salons</string>
+    <string name="nav_events">Rewards</string>
+    <string name="nav_armory">Armory</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Lobby -->
+    <string name="lobby_brand_sub">PAKISTAN v2.0 • LUDO &amp; JACKAROO</string>
+    <string name="lobby_play_bot">1v1 vs Master Bot</string>
+    <string name="lobby_play_bot_desc">Tactical AI opponent with real-time telemetry</string>
+    <string name="lobby_play_local2">Pass &amp; Play (2P)</string>
+    <string name="lobby_play_local2_desc">Opposite corner duel on one board</string>
+    <string name="lobby_play_local4">Pass &amp; Play (4P)</string>
+    <string name="lobby_play_local4_desc">Full four-seat tabletop championship</string>
+    <string name="lobby_play_team">Team Mode (2v2)</string>
+    <string name="lobby_play_team_desc">Partner across diagonal corners — shared team victory</string>
+    <string name="lobby_variant_title">Select Game Rules</string>
+    <string name="lobby_surface_title">Tabletop Material</string>
+    <string name="lobby_stake_title">Table Entry Coins</string>
+    <string name="lobby_launch_match">Start Match</string>
+    <string name="lobby_launch_jackaroo">Deal Jackaroo Match</string>
+    <string name="lobby_entry_free">Practice / Club Table</string>
+    <string name="lobby_rules_cd">View Rules</string>
+    <string name="lobby_settings_cd">Open Settings</string>
+
+    <!-- Variants -->
+    <string name="variant_classic">Classic</string>
+    <string name="variant_classic_desc">Standard rules: roll 6 to deploy a pawn, exact roll to enter home.</string>
+    <string name="variant_arrow">Arrow</string>
+    <string name="variant_arrow_desc">Corner &amp; shortcut arrows propel pawns forward with bonus turns.</string>
+    <string name="variant_quick">Quick</string>
+    <string name="variant_quick_desc">One pawn starts live. Capture once to unlock home; first to center wins.</string>
+    <string name="variant_master">Master</string>
+    <string name="variant_master_desc">Four pawns per seat. Capture at least one opponent pawn to unlock home.</string>
+
+    <!-- Table Surfaces -->
+    <string name="surface_walnut">Walnut Burl</string>
+    <string name="surface_emerald">Emerald Felt</string>
+    <string name="surface_marble">Carrara Marble</string>
+
+    <!-- Game Screen & Magic Tools -->
+    <string name="game_back_cd">Leave match</string>
+    <string name="game_rules_cd">Board rules</string>
+    <string name="game_settings_cd">Table settings</string>
+    <string name="game_surface_cd">Cycle table surface</string>
+    <string name="game_haptics_cd">Toggle haptics</string>
+    <string name="game_music_cd">Toggle ambient lounge music</string>
+    <string name="game_sfx_cd">Toggle sound effects</string>
+    <string name="game_auto_on">Auto On</string>
+    <string name="game_auto_off">Auto</string>
+    <string name="game_undo">Undo</string>
+    <string name="game_undo_cost">2 Gems</string>
+    <string name="game_roll_hint">Tap the die to cast</string>
+    <string name="game_pick_hint">Select a highlighted pawn</string>
+    <string name="game_pick_roll_hint">Choose which roll value to spend</string>
+    <string name="game_bot_thinking">Bot calculating…</string>
+    <string name="game_triple_six">Three 6s in a row — turn forfeited</string>
+    <string name="game_no_moves">No legal moves available</string>
+    <string name="game_capture_msg">Opponent pawn sent back to nest — bonus cast!</string>
+    <string name="game_home_msg">Pawn reached the royal center — bonus cast!</string>
+    <string name="game_arrow_corner">Corner arrow slide — bonus cast!</string>
+    <string name="game_arrow_shortcut">Shortcut arrow surge — bonus cast!</string>
+    <string name="game_arrow_arrival">Arrival arrow into home stretch!</string>
+    <string name="game_undo_applied">Roll undone — cast again</string>
+    <string name="game_locked_home">Home lane locked — capture an opponent pawn first!</string>
+    <string name="tool_lucky_six">Lucky Six (250 Coins)</string>
+    <string name="tool_shield">Shield (150 Coins)</string>
+
+    <!-- Jackaroo -->
+    <string name="jackaroo_title">Jackaroo Salon</string>
+    <string name="jackaroo_burn_card">Burn Card</string>
+    <string name="jackaroo_card_select_hint">Choose a card from your hand</string>
+
+    <!-- Voice Chat & Global Rooms -->
+    <string name="voice_rooms_title">Global Voice Salons</string>
+    <string name="voice_create_room">Host Salon</string>
+    <string name="voice_mic_on">Live Mic On</string>
+    <string name="voice_mic_off">Mic Muted</string>
+    <string name="voice_permission_needed">Microphone permission is required for live voice chat.</string>
+    <string name="voice_send_gift">Send Gift</string>
+
+    <!-- Victory Podium -->
+    <string name="victory_title">VICTORY</string>
+    <string name="defeat_title">MATCH COMPLETE</string>
+    <string name="victory_winner_suffix">Wins the Table</string>
+    <string name="victory_rematch">Play Again</string>
+    <string name="victory_lobby">Return to Lobby</string>
+    <string name="leave_match_title">Leave Active Match?</string>
+    <string name="leave_match_body">Your current board progress will be lost if you exit to the lobby.</string>
+    <string name="leave_match_stay">Stay</string>
+    <string name="leave_match_confirm">Exit Match</string>
+
+    <!-- Armory Shop -->
+    <string name="armory_title">Royal Armory</string>
+    <string name="armory_cat_dice">Dice</string>
+    <string name="armory_cat_token">Pawns</string>
+    <string name="armory_cat_theme">Boards</string>
+    <string name="armory_exchange">Exchange 1,000 Coins for 10 Gems</string>
+    <string name="armory_owned">Owned</string>
+    <string name="armory_equipped">Equipped</string>
+    <string name="armory_equip">Equip</string>
+    <string name="armory_free">Starter</string>
+
+    <!-- Daily Hub & Achievements -->
+    <string name="daily_title">Rewards &amp; Events</string>
+    <string name="daily_streak_title">7-Day Arrival Streak</string>
+    <string name="daily_claim_day">Claim Day %1$d</string>
+    <string name="daily_claimed_today">Collected Today</string>
+    <string name="daily_tasks_title">Daily Missions</string>
+    <string name="daily_achievements_title">Grand Achievements</string>
+    <string name="daily_claim">Claim</string>
+    <string name="daily_claimed">Done</string>
+    <string name="daily_play">Play</string>
+    <string name="daily_complete_all">Claim All-Complete Chest (+400 Coins)</string>
+
+    <!-- VIP Membership -->
+    <string name="vip_title">123 Ludo VIP Club</string>
+    <string name="vip_disclosure">Subscription prices are suggested Pakistani market prices and may vary according to the app store and applicable taxes. Subscriptions automatically renew unless cancelled before the renewal period. Manage or cancel subscriptions anytime in your app store account settings. You can enjoy 123 Ludo without purchasing VIP membership.</string>
+    <string name="vip_manage_store">Manage Store Subscriptions</string>
+
+    <!-- Profile & Settings -->
+    <string name="profile_title">Player Ledger</string>
+    <string name="profile_edit">Edit Profile</string>
+    <string name="profile_name_label">Display Name</string>
+    <string name="profile_save">Save Changes</string>
+    <string name="profile_sign_out">Sign Out</string>
+    <string name="profile_history_title">Recent Matches</string>
+    <string name="profile_no_history">No completed matches recorded yet.</string>
+    <string name="profile_road_title">Level Reward Road</string>
+    <string name="settings_title">Tabletop Settings</string>
+    <string name="settings_sfx">Acoustic Sound Effects</string>
+    <string name="settings_music">Ambient Lounge Music</string>
+    <string name="settings_haptics">Tactile Haptics</string>
+    <string name="settings_smart_bot">Master Tactician AI</string>
+    <string name="settings_undo_toggle">Allow Undo Dice (2 Gems)</string>
+    <string name="settings_bot_speed">Bot Pace</string>
+    <string name="close_cd">Close</string>
+</resources>

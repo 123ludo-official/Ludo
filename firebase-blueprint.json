@@ -1,0 +1,141 @@
+{
+  "firestore": {
+    "database": "ai-studio-android-123ludo-5b923e1e-01e0-42b2-b5ff-3b53fe582dcc",
+    "collections": {
+      "users": {
+        "path": "/users/{userId}",
+        "ownerField": "userId",
+        "description": "Player profile, Ludo & Jackaroo stats, VIP status, wallet, daily tasks/achievements, and cosmetics.",
+        "fields": {
+          "userId": "string",
+          "displayName": "string",
+          "avatarId": "int",
+          "coins": "int",
+          "gems": "int",
+          "level": "int",
+          "xp": "int",
+          "games": "int",
+          "wins": "int",
+          "losses": "int",
+          "jackarooGames": "int",
+          "jackarooWins": "int",
+          "giftsSent": "int",
+          "vipTier": "string",
+          "vipDailyClaimDate": "string",
+          "voiceEffect": "string",
+          "claimedAchievements": "list",
+          "dailyXpDate": "string",
+          "dailyXpEarned": "int",
+          "dailyRewardDay": "int",
+          "dailyRewardLastDate": "string",
+          "dailyRewardMonthKey": "string",
+          "dailyTaskDate": "string",
+          "dailyTaskPlayed": "int",
+          "dailyTaskWins": "int",
+          "dailyTaskClassicQuick": "int",
+          "dailyTaskKills": "int",
+          "dailyTaskUndo": "int",
+          "dailyTaskClaimedIds": "list",
+          "dailyTaskAllClaimed": "bool",
+          "ownedCosmetics": "list",
+          "equippedDice": "string",
+          "equippedToken": "string",
+          "equippedTheme": "string",
+          "tableSurface": "string",
+          "soundEnabled": "bool",
+          "musicEnabled": "bool",
+          "hapticsEnabled": "bool",
+          "botSpeedMs": "int",
+          "smartBot": "bool",
+          "undoEnabled": "bool",
+          "createdAt": "timestamp",
+          "updatedAt": "timestamp"
+        },
+        "subcollections": {
+          "matches": {
+            "path": "/users/{userId}/matches/{matchId}",
+            "ownerField": "userId",
+            "description": "Completed Ludo and Jackaroo match records.",
+            "fields": {
+              "userId": "string",
+              "mode": "string",
+              "matchType": "string",
+              "won": "bool",
+              "winnerName": "string",
+              "turns": "int",
+              "rolls": "int",
+              "captures": "int",
+              "durationSec": "int",
+              "coinsDelta": "int",
+              "xpDelta": "int",
+              "createdAt": "timestamp"
+            }
+          }
+        }
+      },
+      "voiceRooms": {
+        "path": "/voiceRooms/{roomId}",
+        "ownerField": "hostId",
+        "description": "Public Global Voice Chat Rooms and VIP salons.",
+        "fields": {
+          "hostId": "string",
+          "hostName": "string",
+          "title": "string",
+          "topic": "string",
+          "region": "string",
+          "vipOnly": "bool",
+          "participantCount": "int",
+          "announcement": "string",
+          "createdAt": "timestamp",
+          "updatedAt": "timestamp"
+        },
+        "subcollections": {
+          "participants": {
+            "path": "/voiceRooms/{roomId}/participants/{participantUid}",
+            "ownerField": "userId",
+            "description": "Active speakers and listeners inside a Global Voice Room (seats 0..11).",
+            "fields": {
+              "userId": "string",
+              "displayName": "string",
+              "avatarId": "int",
+              "vipTier": "string",
+              "muted": "bool",
+              "voiceEffect": "string",
+              "seatIndex": "int",
+              "reactionId": "string",
+              "reactionSeq": "int",
+              "updatedAt": "timestamp"
+            }
+          },
+          "messages": {
+            "path": "/voiceRooms/{roomId}/messages/{messageId}",
+            "ownerField": "userId",
+            "description": "Room text messages, stickers, and virtual gift announcements.",
+            "fields": {
+              "userId": "string",
+              "senderName": "string",
+              "vipTier": "string",
+              "kind": "string",
+              "text": "string",
+              "giftId": "string",
+              "giftCoins": "int",
+              "createdAt": "timestamp"
+            }
+          },
+          "voiceClips": {
+            "path": "/voiceRooms/{roomId}/voiceClips/{clipId}",
+            "ownerField": "userId",
+            "description": "Real-time compressed audio packets streamed between room participants.",
+            "fields": {
+              "userId": "string",
+              "senderName": "string",
+              "audioB64": "string",
+              "sampleRate": "int",
+              "createdAt": "timestamp"
+            }
+          }
+        }
+      }
+    }
+  }
+}

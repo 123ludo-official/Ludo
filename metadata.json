@@ -1,0 +1,6 @@
+{
+  "name": "123 Ludo",
+  "description": "Hyper-realistic tabletop 123 Ludo with physics-driven dice, procedural wood and felt surfaces, acoustic soundscapes, and cloud progression.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
