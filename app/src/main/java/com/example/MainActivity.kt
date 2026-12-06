@@ -14,17 +14,32 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CardGiftcard
 import androidx.compose.material.icons.filled.Casino
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.RecordVoiceOver
-import androidx.compose.material.icons.filled.Storefront
+import androidx.compose.material.icons.filled.Forum
+import androidx.compose.material.icons.filled.Groups
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.Casino
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.RecordVoiceOver
-import androidx.compose.material.icons.outlined.Storefront
+import androidx.compose.material.icons.outlined.Forum
+import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.SportsEsports
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -72,9 +87,11 @@ import com.example.ui.LudoViewModel
 import com.example.ui.auth.AuthScreen
 import com.example.ui.components.RulesDialog
 import com.example.ui.components.SettingsDialog
+import com.example.ui.game.ArcadeEmeraldBackdrop
 import com.example.ui.game.TableSurfaceBackdrop
 import com.example.ui.screens.ArmoryScreen
 import com.example.ui.screens.DailyHubScreen
+import com.example.ui.screens.GameHubScreen
 import com.example.ui.screens.GameScreen
 import com.example.ui.screens.JackarooScreen
 import com.example.ui.screens.LobbyScreen
@@ -83,6 +100,7 @@ import com.example.ui.screens.VipScreen
 import com.example.ui.screens.VoiceRoomsScreen
 import com.example.ui.theme.BurnishedGold
 import com.example.ui.theme.ChampagneGold
+import com.example.ui.theme.ArcadeEmeraldNav
 import com.example.ui.theme.EspressoSurface
 import com.example.ui.theme.LudoRoyalTheme
 import com.example.ui.theme.WarmSand
@@ -91,10 +109,10 @@ import com.google.firebase.auth.FirebaseUser
 import kotlinx.coroutines.launch
 
 enum class ClubTab(val route: String) {
+    REWARDS("rewards"),
+    GAME_HUB("game_hub"),
     LOBBY("lobby"),
     SALONS("salons"),
-    REWARDS("rewards"),
-    ARMORY("armory"),
     PROFILE("profile")
 }
 
@@ -264,6 +282,7 @@ private fun AuthenticatedClubShell(
 
     var currentTab by remember { mutableStateOf(ClubTab.LOBBY) }
     var showVipScreen by remember { mutableStateOf(false) }
+    var showArmoryScreen by remember { mutableStateOf(false) }
     var showRules by remember { mutableStateOf(false) }
     var showSettings by remember { mutableStateOf(false) }
 
@@ -376,15 +395,53 @@ private fun AuthenticatedClubShell(
                 )
             }
         }
+    } else if (showArmoryScreen) {
+        BackHandler { showArmoryScreen = false }
+        Box(modifier = Modifier.fillMaxSize()) {
+            ArcadeEmeraldBackdrop()
+            Scaffold(
+                containerColor = Color.Transparent,
+                contentWindowInsets = WindowInsets.safeDrawing,
+                snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
+            ) { inner ->
+                Column(modifier = Modifier.fillMaxSize().padding(inner)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = { showArmoryScreen = false }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                                contentDescription = "Back",
+                                tint = ChampagneGold
+                            )
+                        }
+                        Text(
+                            text = "Royal Armory & Collection",
+                            color = ChampagneGold,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 18.sp
+                        )
+                    }
+                    ArmoryScreen(
+                        profile = activeProfile,
+                        onExchangeCoins = vm::exchangeCoinsForGems,
+                        onBuyOrEquip = vm::buyOrEquipCosmetic,
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+        }
     } else {
         if (currentTab != ClubTab.LOBBY) {
             BackHandler { currentTab = ClubTab.LOBBY }
         }
 
+        val hasUnclaimedDaily = activeProfile.dailyRewardLastDate != PlayerProfile.currentDayKey()
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val useRail = maxWidth >= 600.dp
 
-            TableSurfaceBackdrop(surface = activeSurface)
+            ArcadeEmeraldBackdrop()
 
             Scaffold(
                 containerColor = Color.Transparent,
@@ -393,8 +450,8 @@ private fun AuthenticatedClubShell(
                 bottomBar = {
                     if (!useRail && activeRoom == null) {
                         NavigationBar(
-                            containerColor = EspressoSurface.copy(alpha = 0.96f),
-                            tonalElevation = 8.dp
+                            containerColor = ArcadeEmeraldNav.copy(alpha = 0.97f),
+                            tonalElevation = 10.dp
                         ) {
                             ClubTab.entries.forEach { tab ->
                                 val selected = tab == currentTab
@@ -403,14 +460,54 @@ private fun AuthenticatedClubShell(
                                     onClick = { currentTab = tab },
                                     modifier = Modifier.testTag("nav_${tab.route}"),
                                     icon = {
-                                        Icon(
-                                            imageVector = tabIcon(tab, selected),
-                                            contentDescription = tabLabel(tab)
-                                        )
+                                        val isBattle = tab == ClubTab.LOBBY
+                                        val isEvents = tab == ClubTab.REWARDS
+                                        val iconNode: @Composable () -> Unit = {
+                                            if (isBattle && selected) {
+                                                Box(
+                                                    contentAlignment = Alignment.Center,
+                                                    modifier = Modifier
+                                                        .size(40.dp)
+                                                        .clip(CircleShape)
+                                                        .background(
+                                                            Brush.verticalGradient(
+                                                                listOf(Color(0xFF47E598), Color(0xFF158A48))
+                                                            )
+                                                        )
+                                                        .border(1.5.dp, ChampagneGold, CircleShape)
+                                                ) {
+                                                    Icon(
+                                                        imageVector = tabIcon(tab, true),
+                                                        contentDescription = tabLabel(tab),
+                                                        tint = Color.White,
+                                                        modifier = Modifier.size(22.dp)
+                                                    )
+                                                }
+                                            } else {
+                                                Icon(
+                                                    imageVector = tabIcon(tab, selected),
+                                                    contentDescription = tabLabel(tab),
+                                                    modifier = Modifier.size(24.dp)
+                                                )
+                                            }
+                                        }
+                                        if (isEvents && hasUnclaimedDaily) {
+                                            BadgedBox(
+                                                badge = {
+                                                    Badge(containerColor = Color(0xFFFF3B30), contentColor = Color.White) {
+                                                        Text("1", fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                                                    }
+                                                }
+                                            ) { iconNode() }
+                                        } else {
+                                            iconNode()
+                                        }
                                     },
                                     label = {
                                         Text(
                                             text = tabLabel(tab),
+                                            fontSize = 11.sp,
+                                            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -418,9 +515,9 @@ private fun AuthenticatedClubShell(
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = ChampagneGold,
                                         selectedTextColor = ChampagneGold,
-                                        indicatorColor = BurnishedGold.copy(alpha = 0.18f),
-                                        unselectedIconColor = WarmSand,
-                                        unselectedTextColor = WarmSand
+                                        indicatorColor = Color.Transparent,
+                                        unselectedIconColor = WarmSand.copy(alpha = 0.85f),
+                                        unselectedTextColor = WarmSand.copy(alpha = 0.85f)
                                     )
                                 )
                             }
@@ -482,8 +579,22 @@ private fun AuthenticatedClubShell(
                                 onOpenSettings = { showSettings = true },
                                 onOpenProfile = { currentTab = ClubTab.PROFILE },
                                 onOpenVip = { showVipScreen = true },
+                                onOpenArmory = { showArmoryScreen = true },
+                                onShowToast = vm::showToast,
                                 onToggleSound = vm::toggleSound,
                                 onToggleMusic = vm::toggleMusic
+                            )
+                            ClubTab.GAME_HUB -> GameHubScreen(
+                                profile = activeProfile,
+                                onLaunchLudo = { variant, matchType, stake ->
+                                    vm.startMatch(variant, matchType, stake)
+                                },
+                                onLaunchJackaroo = { mode, stake ->
+                                    vm.startJackarooMatch(mode, stake)
+                                },
+                                onSelectSurface = vm::setTableSurface,
+                                onOpenArmory = { showArmoryScreen = true },
+                                onShowToast = vm::showToast
                             )
                             ClubTab.SALONS -> VoiceRoomsScreen(
                                 profile = activeProfile,
@@ -522,11 +633,6 @@ private fun AuthenticatedClubShell(
                                 onClaimAchievement = vm::claimAchievement,
                                 onGoPlay = { currentTab = ClubTab.LOBBY }
                             )
-                            ClubTab.ARMORY -> ArmoryScreen(
-                                profile = activeProfile,
-                                onExchangeCoins = vm::exchangeCoinsForGems,
-                                onBuyOrEquip = vm::buyOrEquipCosmetic
-                            )
                             ClubTab.PROFILE -> ProfileScreen(
                                 profile = activeProfile,
                                 matchesState = matchesState,
@@ -562,18 +668,18 @@ private fun AuthenticatedClubShell(
 }
 
 private fun tabIcon(tab: ClubTab, selected: Boolean) = when (tab) {
-    ClubTab.LOBBY -> if (selected) Icons.Filled.Casino else Icons.Outlined.Casino
-    ClubTab.SALONS -> if (selected) Icons.Filled.RecordVoiceOver else Icons.Outlined.RecordVoiceOver
     ClubTab.REWARDS -> if (selected) Icons.Filled.CardGiftcard else Icons.Outlined.CardGiftcard
-    ClubTab.ARMORY -> if (selected) Icons.Filled.Storefront else Icons.Outlined.Storefront
-    ClubTab.PROFILE -> if (selected) Icons.Filled.Person else Icons.Outlined.Person
+    ClubTab.GAME_HUB -> if (selected) Icons.Filled.SportsEsports else Icons.Outlined.SportsEsports
+    ClubTab.LOBBY -> if (selected) Icons.Filled.Casino else Icons.Outlined.Casino
+    ClubTab.SALONS -> if (selected) Icons.Filled.Forum else Icons.Outlined.Forum
+    ClubTab.PROFILE -> if (selected) Icons.Filled.Groups else Icons.Outlined.Groups
 }
 
 @Composable
 private fun tabLabel(tab: ClubTab): String = when (tab) {
-    ClubTab.LOBBY -> stringResource(R.string.nav_lobby)
-    ClubTab.SALONS -> stringResource(R.string.nav_rooms)
-    ClubTab.REWARDS -> stringResource(R.string.nav_events)
-    ClubTab.ARMORY -> stringResource(R.string.nav_armory)
-    ClubTab.PROFILE -> stringResource(R.string.nav_profile)
+    ClubTab.REWARDS -> "Events"
+    ClubTab.GAME_HUB -> "Game Hub"
+    ClubTab.LOBBY -> "Battle"
+    ClubTab.SALONS -> "Chat"
+    ClubTab.PROFILE -> "Social"
 }
