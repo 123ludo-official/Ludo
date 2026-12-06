@@ -162,3 +162,68 @@ private fun buildProceduralTile(surface: TableSurface): ImageBitmap {
 
     return bmp.asImageBitmap()
 }
+
+/**
+ * Vibrant Emerald Arcade backdrop with radial spotlight and subtle diamond lattice
+ * for the Home Lobby and main navigation shell.
+ */
+@Composable
+fun ArcadeEmeraldBackdrop(modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.fillMaxSize()) {
+        // Base deep-to-mid vertical emerald gradient
+        drawRect(
+            brush = Brush.verticalGradient(
+                colors = listOf(
+                    com.example.ui.theme.ArcadeEmeraldTop,
+                    com.example.ui.theme.ArcadeEmeraldMid,
+                    com.example.ui.theme.ArcadeEmeraldDeep
+                )
+            )
+        )
+
+        // Subtle diagonal diamond lattice pattern
+        val step = 56f
+        val lineColor = Color(0x10FFFFFF)
+        var x = -size.height
+        while (x < size.width + size.height) {
+            drawLine(
+                color = lineColor,
+                start = Offset(x, 0f),
+                end = Offset(x + size.height, size.height),
+                strokeWidth = 1.2f
+            )
+            drawLine(
+                color = lineColor,
+                start = Offset(x + size.height, 0f),
+                end = Offset(x, size.height),
+                strokeWidth = 1.2f
+            )
+            x += step
+        }
+
+        // Top-center emerald aura spotlight behind the LUDO logo
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    Color(0x4545F096),
+                    Color(0x1825C470),
+                    Color.Transparent
+                ),
+                center = Offset(size.width * 0.5f, size.height * 0.25f),
+                radius = maxOf(size.width, size.height) * 0.55f
+            )
+        )
+
+        // Bottom emerald glow above the navigation bar
+        drawRect(
+            brush = Brush.radialGradient(
+                colors = listOf(
+                    Color(0x302EE070),
+                    Color.Transparent
+                ),
+                center = Offset(size.width * 0.5f, size.height * 0.92f),
+                radius = size.width * 0.75f
+            )
+        )
+    }
+}
