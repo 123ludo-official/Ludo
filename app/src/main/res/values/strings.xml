@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">123 Ludo</string>
 
-    <!-- Authentication & Cloud --
+    <!-- Authentication & Cloud -->
     <string name="auth_title">123 LUDO</string>
     <string name="auth_subtitle">Pakistan v2.0 • Tabletop Club</string>
     <string name="auth_tagline">Handcrafted walnut &amp; ivory boards, Ludo &amp; Jackaroo tables, realistic dice physics, and live voice salons.</string>
