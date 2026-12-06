@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "592418717538",
+    "firebase_url": "https://ludo-ffa02-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "ludo-ffa02",
+    "storage_bucket": "ludo-ffa02.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:592418717538:android:4fd161d135bff5bb32f63b",
+        "android_client_info": {
+          "package_name": "com.aistudio.royalludo.xkqmzp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "592418717538-s7ni7799ocisq998kbu1fmv58dn9ir9t.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCMakIWdwPKJbju9IiMZn9c8jn5Vl5feAY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "592418717538-s7ni7799ocisq998kbu1fmv58dn9ir9t.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
