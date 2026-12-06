@@ -1,8 +1,9 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,70 +12,107 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.HelpOutline
+import androidx.compose.material.icons.filled.Casino
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material.icons.outlined.Casino
-import androidx.compose.material.icons.outlined.Diversity3
+import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.MusicNote
-import androidx.compose.material.icons.outlined.MusicOff
-import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material.icons.outlined.SmartToy
 import androidx.compose.material.icons.outlined.Style
-import androidx.compose.material.icons.outlined.VolumeOff
-import androidx.compose.material.icons.outlined.VolumeUp
-import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.R
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.example.data.PlayerProfile
 import com.example.engine.EntryStake
 import com.example.engine.GameVariant
 import com.example.engine.JackarooMode
 import com.example.engine.MatchType
-import com.example.engine.ProgressionCatalog
 import com.example.engine.TableSurface
 import com.example.engine.VipTier
+import com.example.ui.components.ArcadeCurrencyPill
+import com.example.ui.components.ArcadeModeCard
 import com.example.ui.components.AvatarCrest
-import com.example.ui.components.CurrencyPill
+import com.example.ui.components.CollectionBadge
+import com.example.ui.components.Dice24Illustration
+import com.example.ui.components.LeagueRankBanner
+import com.example.ui.components.LudoArcadeLogo
+import com.example.ui.components.PrivateLocalIllustration
+import com.example.ui.components.TeamVsIllustration
+import com.example.ui.components.TournamentTrophyIllustration
+import com.example.ui.components.VipCrownIllustration
+import com.example.ui.theme.ArcadeBlueBorder
+import com.example.ui.theme.ArcadeBlueEnd
+import com.example.ui.theme.ArcadeBlueStart
+import com.example.ui.theme.ArcadeEmeraldGlass
+import com.example.ui.theme.ArcadeGoldBorder
+import com.example.ui.theme.ArcadeGoldEnd
+import com.example.ui.theme.ArcadeGoldStart
+import com.example.ui.theme.ArcadeGreenBorder
+import com.example.ui.theme.ArcadeGreenEnd
+import com.example.ui.theme.ArcadeGreenStart
+import com.example.ui.theme.ArcadeOrangeBorder
+import com.example.ui.theme.ArcadeOrangeEnd
+import com.example.ui.theme.ArcadeOrangeStart
+import com.example.ui.theme.ArcadePurpleBorder
+import com.example.ui.theme.ArcadePurpleEnd
+import com.example.ui.theme.ArcadePurpleStart
 import com.example.ui.theme.BurnishedGold
-import com.example.ui.theme.BurnishedOak
 import com.example.ui.theme.ChampagneGold
-import com.example.ui.theme.EmeraldSeat
 import com.example.ui.theme.EspressoCard
 import com.example.ui.theme.EspressoSurface
 import com.example.ui.theme.LeatherBorder
-import com.example.ui.theme.WalnutDark
 import com.example.ui.theme.WarmIvory
 import com.example.ui.theme.WarmSand
+import kotlin.random.Random
 
-private enum class LobbyBoardTab { LUDO, JACKAROO }
+private enum class SwitcherGame(val label: String) {
+    LUDO("Ludo"),
+    JACKAROO("Jackaroo"),
+    DOMINO("Domino")
+}
 
 @Composable
 fun LobbyScreen(
@@ -94,24 +132,34 @@ fun LobbyScreen(
     onOpenSettings: () -> Unit,
     onOpenProfile: () -> Unit,
     onOpenVip: () -> Unit,
+    onOpenArmory: () -> Unit,
+    onShowToast: (String) -> Unit,
     onToggleSound: () -> Unit,
     onToggleMusic: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val activeSurface = TableSurface.fromKey(profile.tableSurface)
-    val royalTier = ProgressionCatalog.royalTier(profile.wins)
     val vipTier = VipTier.fromKey(profile.vipTier)
-    var boardTab by remember { mutableStateOf(LobbyBoardTab.LUDO) }
+    var activeSwitcher by remember { mutableStateOf(SwitcherGame.LUDO) }
+
+    // Interactive Modal States
+    var showPlayersModal by remember { mutableStateOf(false) }
+    var showTeamModal by remember { mutableStateOf(false) }
+    var showTournamentModal by remember { mutableStateOf(false) }
+    var showPrivateLocalModal by remember { mutableStateOf(false) }
+    var showLeaderboardModal by remember { mutableStateOf(false) }
+
+    val totalWins = profile.wins + profile.jackarooWins
+    val leagueRank = (50 - totalWins).coerceIn(1, 50)
+    val globalRankText = if (totalWins >= 25) "No.${(120 - totalWins).coerceAtLeast(1)}" else "No.1000+"
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // Top Player Header & Currency Bar
+        // 1. TOP HEADER BAR (Avatar + Level Badge, Coins+, Gems+, Cart, Settings)
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -119,459 +167,596 @@ fun LobbyScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            // Avatar with Level Badge
+            Box(
                 modifier = Modifier
-                    .weight(1f)
                     .clickable(onClick = onOpenProfile)
                     .testTag("lobby_profile_btn")
             ) {
-                AvatarCrest(avatarId = profile.avatarId, size = 46.dp)
-                Column {
+                AvatarCrest(avatarId = profile.avatarId, size = 44.dp)
+                Surface(
+                    color = Color(0xFF4C1D95),
+                    border = BorderStroke(1.dp, ChampagneGold),
+                    shape = RoundedCornerShape(6.dp),
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .offset(x = 4.dp, y = 2.dp)
+                ) {
                     Text(
-                        text = profile.displayName,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = WarmIvory,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                    Text(
-                        text = buildString {
-                            append("Lv ${profile.level} • ${ProgressionCatalog.royalTierTitle(royalTier)}")
-                            if (vipTier != VipTier.NONE) append(" • ${vipTier.title}")
-                        },
-                        style = MaterialTheme.typography.labelSmall,
-                        color = ChampagneGold
+                        text = "${profile.level}",
+                        color = Color.White,
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
                     )
                 }
             }
 
+            // Coins & Gems Pills
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                CurrencyPill(isGems = false, amount = profile.coins)
-                CurrencyPill(isGems = true, amount = profile.gems)
+                ArcadeCurrencyPill(
+                    isGems = false,
+                    amount = profile.coins,
+                    onAddClick = onOpenArmory
+                )
+                ArcadeCurrencyPill(
+                    isGems = true,
+                    amount = profile.gems,
+                    onAddClick = onOpenArmory
+                )
+            }
+
+            // Cart (Armory) & Settings Gear
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                IconButton(
+                    onClick = onOpenArmory,
+                    modifier = Modifier.size(36.dp).testTag("lobby_shop_btn")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.ShoppingCart,
+                        contentDescription = "Shop",
+                        tint = ChampagneGold,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+                IconButton(
+                    onClick = onOpenSettings,
+                    modifier = Modifier.size(36.dp).testTag("lobby_settings_btn")
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Settings,
+                        contentDescription = "Settings",
+                        tint = Color(0xFFE2ECF2),
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
             }
         }
 
-        // Brand Crest & VIP Shortcut + Audio Bar
-        Card(
-            colors = CardDefaults.cardColors(containerColor = EspressoSurface.copy(alpha = 0.88f)),
-            border = BorderStroke(1.2.dp, BurnishedGold.copy(alpha = 0.45f)),
-            shape = MaterialTheme.shapes.large,
+        Spacer(modifier = Modifier.height(10.dp))
+
+        // 2. LEAGUE & GLOBAL RANK SUB-BANNER
+        LeagueRankBanner(
+            leagueRank = leagueRank,
+            globalRankText = globalRankText,
+            onClick = { showLeaderboardModal = true },
+            modifier = Modifier.widthIn(max = 600.dp)
+        )
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // 3. FLOATING COLLECTION BADGE + CRESCENT LUDO LOGO
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 600.dp)
         ) {
-            Row(
+            CollectionBadge(
+                onClick = onOpenArmory,
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.auth_title),
-                        style = MaterialTheme.typography.displayLarge,
-                        color = ChampagneGold
-                    )
-                    Text(
-                        text = stringResource(R.string.lobby_brand_sub),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = WarmSand
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = onOpenVip,
-                        modifier = Modifier.size(48.dp).testTag("lobby_vip_btn")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.WorkspacePremium,
-                            contentDescription = stringResource(R.string.vip_title),
-                            tint = if (vipTier != VipTier.NONE) ChampagneGold else WarmSand
-                        )
-                    }
-                    IconButton(
-                        onClick = onToggleMusic,
-                        modifier = Modifier.size(48.dp).testTag("lobby_music_btn")
-                    ) {
-                        Icon(
-                            imageVector = if (profile.musicEnabled) Icons.Outlined.MusicNote else Icons.Outlined.MusicOff,
-                            contentDescription = stringResource(R.string.game_music_cd),
-                            tint = if (profile.musicEnabled) ChampagneGold else WarmSand.copy(alpha = 0.5f)
-                        )
-                    }
-                    IconButton(
-                        onClick = onToggleSound,
-                        modifier = Modifier.size(48.dp).testTag("lobby_sfx_btn")
-                    ) {
-                        Icon(
-                            imageVector = if (profile.soundEnabled) Icons.Outlined.VolumeUp else Icons.Outlined.VolumeOff,
-                            contentDescription = stringResource(R.string.game_sfx_cd),
-                            tint = if (profile.soundEnabled) ChampagneGold else WarmSand.copy(alpha = 0.5f)
-                        )
-                    }
-                    IconButton(
-                        onClick = onOpenSettings,
-                        modifier = Modifier.size(48.dp).testTag("lobby_settings_btn")
-                    ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Settings,
-                            contentDescription = stringResource(R.string.lobby_settings_cd),
-                            tint = WarmIvory
-                        )
-                    }
-                }
-            }
+                    .align(Alignment.TopStart)
+                    .padding(top = 4.dp)
+            )
+            LudoArcadeLogo(
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(top = 8.dp)
+            )
         }
 
-        // Ludo vs Jackaroo Top Switcher
-        Row(
+        Spacer(modifier = Modifier.height(14.dp))
+
+        // 4. MAIN 2+3 GLOSSY ARCADE MODE GRID
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .widthIn(max = 600.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            listOf(
-                LobbyBoardTab.LUDO to "123 Ludo",
-                LobbyBoardTab.JACKAROO to "Jackaroo 2v2"
-            ).forEach { (tab, label) ->
-                val active = boardTab == tab
-                Surface(
-                    color = if (active) BurnishedGold else EspressoCard.copy(alpha = 0.90f),
-                    border = BorderStroke(1.2.dp, if (active) ChampagneGold else LeatherBorder),
-                    shape = RoundedCornerShape(14.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .height(48.dp)
-                        .testTag("lobby_game_tab_${tab.name.lowercase()}")
-                        .clickable { boardTab = tab }
+            // Top Row: 2&4 Players (Gold) + Team (Purple)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ArcadeModeCard(
+                    title = "2&4 Players",
+                    gradientStart = ArcadeGoldStart,
+                    gradientEnd = ArcadeGoldEnd,
+                    borderColor = ArcadeGoldBorder,
+                    onClick = { showPlayersModal = true },
+                    height = 134.dp,
+                    titleSize = 16,
+                    modifier = Modifier.weight(1f).testTag("mode_2_4_players")
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = if (tab == LobbyBoardTab.LUDO) Icons.Outlined.Casino else Icons.Outlined.Style,
-                            contentDescription = null,
-                            tint = if (active) WalnutDark else ChampagneGold,
-                            modifier = Modifier.size(18.dp)
-                        )
-                        Spacer(Modifier.size(6.dp))
-                        Text(
-                            text = label,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = if (active) WalnutDark else WarmIvory,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
+                    Dice24Illustration()
+                }
+
+                ArcadeModeCard(
+                    title = "Team",
+                    gradientStart = ArcadePurpleStart,
+                    gradientEnd = ArcadePurpleEnd,
+                    borderColor = ArcadePurpleBorder,
+                    onClick = { showTeamModal = true },
+                    height = 134.dp,
+                    titleSize = 16,
+                    modifier = Modifier.weight(1f).testTag("mode_team")
+                ) {
+                    TeamVsIllustration()
+                }
+            }
+
+            // Bottom Row: Tournament (Green) + Private&Local (Blue) + VIP Room (Orange)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                ArcadeModeCard(
+                    title = "Tournament",
+                    gradientStart = ArcadeGreenStart,
+                    gradientEnd = ArcadeGreenEnd,
+                    borderColor = ArcadeGreenBorder,
+                    onClick = { showTournamentModal = true },
+                    height = 114.dp,
+                    titleSize = 13,
+                    modifier = Modifier.weight(1f).testTag("mode_tournament")
+                ) {
+                    TournamentTrophyIllustration()
+                }
+
+                ArcadeModeCard(
+                    title = "Private&Local",
+                    gradientStart = ArcadeBlueStart,
+                    gradientEnd = ArcadeBlueEnd,
+                    borderColor = ArcadeBlueBorder,
+                    onClick = { showPrivateLocalModal = true },
+                    height = 114.dp,
+                    titleSize = 13,
+                    modifier = Modifier.weight(1f).testTag("mode_private_local")
+                ) {
+                    PrivateLocalIllustration()
+                }
+
+                ArcadeModeCard(
+                    title = "VIP Room",
+                    gradientStart = ArcadeOrangeStart,
+                    gradientEnd = ArcadeOrangeEnd,
+                    borderColor = ArcadeOrangeBorder,
+                    onClick = onOpenVip,
+                    height = 114.dp,
+                    titleSize = 13,
+                    modifier = Modifier.weight(1f).testTag("lobby_vip_btn")
+                ) {
+                    VipCrownIllustration()
                 }
             }
         }
 
-        if (boardTab == LobbyBoardTab.LUDO) {
-            // Ludo Match Format Selector Cards (1v1 Bot, 2P, 4P, Team 2v2)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 600.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+        Spacer(modifier = Modifier.height(22.dp))
+
+        // 5. BOTTOM GAME SWITCHER PILL (Ludo | Jackaroo | Domino) + Pagination Dots
+        Surface(
+            color = ArcadeEmeraldGlass,
+            border = BorderStroke(1.dp, Color(0x4467E8A5)),
+            shape = RoundedCornerShape(28.dp),
+            modifier = Modifier.widthIn(max = 320.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(22.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                MatchType.entries.forEach { type ->
-                    val selected = type == selectedMatchType
-                    val icon = when (type) {
-                        MatchType.BOT_1V1 -> Icons.Outlined.SmartToy
-                        MatchType.LOCAL_2P -> Icons.Outlined.Casino
-                        MatchType.LOCAL_4P -> Icons.Outlined.Groups
-                        MatchType.TEAM_2V2 -> Icons.Outlined.Diversity3
-                    }
-                    val subtitle = when (type) {
-                        MatchType.BOT_1V1 -> stringResource(R.string.lobby_play_bot_desc)
-                        MatchType.LOCAL_2P -> stringResource(R.string.lobby_play_local2_desc)
-                        MatchType.LOCAL_4P -> stringResource(R.string.lobby_play_local4_desc)
-                        MatchType.TEAM_2V2 -> stringResource(R.string.lobby_play_team_desc)
-                    }
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (selected) BurnishedOak.copy(alpha = 0.94f) else EspressoCard.copy(alpha = 0.88f)
-                        ),
-                        border = BorderStroke(
-                            width = if (selected) 1.8.dp else 1.dp,
-                            color = if (selected) ChampagneGold else LeatherBorder
-                        ),
-                        shape = MaterialTheme.shapes.medium,
+                SwitcherGame.entries.forEach { game ->
+                    val selected = activeSwitcher == game
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(3.dp),
                         modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("match_type_${type.key}")
-                            .clickable { onSelectMatchType(type) }
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Surface(
-                                color = if (selected) BurnishedGold else EspressoSurface,
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.size(42.dp)
-                            ) {
-                                Box(contentAlignment = Alignment.Center) {
-                                    Icon(
-                                        imageVector = icon,
-                                        contentDescription = null,
-                                        tint = if (selected) WalnutDark else ChampagneGold
-                                    )
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                activeSwitcher = game
+                                when (game) {
+                                    SwitcherGame.LUDO -> Unit
+                                    SwitcherGame.JACKAROO -> {
+                                        onSelectJackarooMode(JackarooMode.TEAM_2V2_BOT)
+                                        onStartJackaroo()
+                                    }
+                                    SwitcherGame.DOMINO -> {
+                                        onShowToast("Domino Arena is coming in the next update!")
+                                        activeSwitcher = SwitcherGame.LUDO
+                                    }
                                 }
                             }
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = type.label,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    color = if (selected) ChampagneGold else WarmIvory
-                                )
-                                Text(
-                                    text = subtitle,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = WarmSand
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Ludo Variant Selector (Classic, Arrow, Quick, Master)
-            Card(
-                colors = CardDefaults.cardColors(containerColor = EspressoCard.copy(alpha = 0.90f)),
-                border = BorderStroke(1.dp, LeatherBorder),
-                shape = MaterialTheme.shapes.medium,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 600.dp)
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
-                        Text(
-                            text = stringResource(R.string.lobby_variant_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = ChampagneGold
-                        )
-                        IconButton(
-                            onClick = onOpenRules,
-                            modifier = Modifier.size(48.dp).testTag("lobby_rules_btn")
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(
+                                    if (selected) Color(0xFF47E598) else Color(0x33FFFFFF)
+                                )
+                                .border(
+                                    width = if (selected) 1.5.dp else 0.dp,
+                                    color = if (selected) Color.White else Color.Transparent,
+                                    shape = CircleShape
+                                )
                         ) {
                             Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.HelpOutline,
-                                contentDescription = stringResource(R.string.lobby_rules_cd),
-                                tint = ChampagneGold
+                                imageVector = when (game) {
+                                    SwitcherGame.LUDO -> Icons.Filled.Casino
+                                    SwitcherGame.JACKAROO -> Icons.Outlined.Style
+                                    SwitcherGame.DOMINO -> Icons.Outlined.Casino
+                                },
+                                contentDescription = game.label,
+                                tint = if (selected) Color(0xFF042616) else Color(0xAAFFFFFF),
+                                modifier = Modifier.size(18.dp)
                             )
                         }
-                    }
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        GameVariant.entries.forEach { variant ->
-                            val active = variant == selectedVariant
-                            Surface(
-                                color = if (active) BurnishedGold else EspressoSurface,
-                                border = BorderStroke(1.dp, if (active) ChampagneGold else LeatherBorder),
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .height(48.dp)
-                                    .testTag("variant_${variant.key}")
-                                    .clickable { onSelectVariant(variant) }
-                            ) {
-                                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 4.dp)) {
-                                    Text(
-                                        text = variant.label,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = if (active) WalnutDark else WarmIvory,
-                                        fontWeight = FontWeight.Bold,
-                                        maxLines = 1
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    Text(
-                        text = when (selectedVariant) {
-                            GameVariant.CLASSIC -> stringResource(R.string.variant_classic_desc)
-                            GameVariant.ARROW -> stringResource(R.string.variant_arrow_desc)
-                            GameVariant.QUICK -> stringResource(R.string.variant_quick_desc)
-                            GameVariant.MASTER -> stringResource(R.string.variant_master_desc)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = WarmSand
-                    )
-                }
-            }
-        } else {
-            // Jackaroo Mode Selector Cards (Basic, Complex, Quick)
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .widthIn(max = 600.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                JackarooMode.entries.forEach { mode ->
-                    val selected = mode == selectedJackarooMode
-                    Card(
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (selected) BurnishedOak.copy(alpha = 0.94f) else EspressoCard.copy(alpha = 0.88f)
-                        ),
-                        border = BorderStroke(
-                            width = if (selected) 1.8.dp else 1.dp,
-                            color = if (selected) ChampagneGold else LeatherBorder
-                        ),
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("jackaroo_mode_${mode.key}")
-                            .clickable { onSelectJackarooMode(mode) }
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = mode.label,
-                                style = MaterialTheme.typography.titleMedium,
-                                color = if (selected) ChampagneGold else WarmIvory
-                            )
-                            Text(
-                                text = mode.desc,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = WarmSand
-                            )
-                        }
+                        Text(
+                            text = game.label,
+                            color = if (selected) Color.White else Color(0xAAFFFFFF),
+                            fontSize = 11.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium
+                        )
                     }
                 }
             }
         }
 
-        // Entry Coins / VIP Room Stakes Strip
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Pagination dots
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            SwitcherGame.entries.forEach { game ->
+                val selected = activeSwitcher == game
+                Box(
+                    modifier = Modifier
+                        .size(if (selected) 7.dp else 5.dp)
+                        .clip(CircleShape)
+                        .background(if (selected) Color.White else Color(0x55FFFFFF))
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(10.dp))
+    }
+
+    // --- MODALS FOR THE 5 ARCADE CARDS + LEADERBOARD ---
+
+    if (showPlayersModal) {
+        PlayersSetupDialog(
+            selectedVariant = selectedVariant,
+            selectedMatchType = selectedMatchType,
+            selectedEntryStake = selectedEntryStake,
+            vipTier = vipTier,
+            onSelectVariant = onSelectVariant,
+            onSelectMatchType = onSelectMatchType,
+            onSelectEntryStake = onSelectEntryStake,
+            onOpenRules = onOpenRules,
+            onDismiss = { showPlayersModal = false },
+            onStart = {
+                showPlayersModal = false
+                onStartMatch()
+            }
+        )
+    }
+
+    if (showTeamModal) {
+        TeamSetupDialog(
+            selectedEntryStake = selectedEntryStake,
+            vipTier = vipTier,
+            onSelectEntryStake = onSelectEntryStake,
+            onDismiss = { showTeamModal = false },
+            onStartLudoTeam = {
+                showTeamModal = false
+                onSelectMatchType(MatchType.TEAM_2V2)
+                onStartMatch()
+            },
+            onStartJackarooTeam = {
+                showTeamModal = false
+                onSelectJackarooMode(JackarooMode.TEAM_2V2_BOT)
+                onStartJackaroo()
+            }
+        )
+    }
+
+    if (showTournamentModal) {
+        TournamentDialog(
+            onDismiss = { showTournamentModal = false },
+            onEnterTournament = { stake ->
+                showTournamentModal = false
+                onSelectVariant(GameVariant.CLASSIC)
+                onSelectMatchType(MatchType.BOT_1V1)
+                onSelectEntryStake(stake)
+                onStartMatch()
+            }
+        )
+    }
+
+    if (showPrivateLocalModal) {
+        PrivateAndLocalDialog(
+            onDismiss = { showPrivateLocalModal = false },
+            onShowToast = onShowToast,
+            onStartLocal = { matchType ->
+                showPrivateLocalModal = false
+                onSelectMatchType(matchType)
+                onStartMatch()
+            }
+        )
+    }
+
+    if (showLeaderboardModal) {
+        LeagueLeaderboardDialog(
+            profile = profile,
+            leagueRank = leagueRank,
+            globalRankText = globalRankText,
+            onDismiss = { showLeaderboardModal = false }
+        )
+    }
+}
+
+@Composable
+private fun PlayersSetupDialog(
+    selectedVariant: GameVariant,
+    selectedMatchType: MatchType,
+    selectedEntryStake: EntryStake,
+    vipTier: VipTier,
+    onSelectVariant: (GameVariant) -> Unit,
+    onSelectMatchType: (MatchType) -> Unit,
+    onSelectEntryStake: (EntryStake) -> Unit,
+    onOpenRules: () -> Unit,
+    onDismiss: () -> Unit,
+    onStart: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
         Card(
-            colors = CardDefaults.cardColors(containerColor = EspressoCard.copy(alpha = 0.90f)),
-            border = BorderStroke(1.dp, LeatherBorder),
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 600.dp)
+            colors = CardDefaults.cardColors(containerColor = EspressoSurface),
+            border = BorderStroke(1.5.dp, ChampagneGold),
+            shape = RoundedCornerShape(22.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
             Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = stringResource(R.string.lobby_stake_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = ChampagneGold
-                    )
-                    Text(
-                        text = if (selectedEntryStake.coins == 0) "Free Club" else "2× Pot Prize",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = EmeraldSeat
-                    )
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    EntryStake.entries.forEach { stake ->
-                        val active = stake == selectedEntryStake
-                        val locked = stake.requiresBaron && vipTier != VipTier.BARON
-                        Surface(
-                            color = if (active) BurnishedGold else EspressoSurface,
-                            border = BorderStroke(1.dp, if (active) ChampagneGold else LeatherBorder),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .height(44.dp)
-                                .testTag("stake_${stake.name.lowercase()}")
-                                .clickable { onSelectEntryStake(stake) }
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.padding(horizontal = 12.dp)
-                            ) {
-                                Text(
-                                    text = if (locked) "${stake.label} (VIP)" else stake.label,
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = if (active) WalnutDark else if (locked) WarmSand.copy(alpha = 0.65f) else WarmIvory,
-                                    fontWeight = FontWeight.Bold
-                                )
-                            }
+                    Text("2&4 Players Match", color = ChampagneGold, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    Row {
+                        IconButton(onClick = onOpenRules, modifier = Modifier.size(32.dp)) {
+                            Icon(Icons.AutoMirrored.Outlined.HelpOutline, contentDescription = "Rules", tint = ChampagneGold)
+                        }
+                        IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                            Icon(Icons.Filled.Close, contentDescription = "Close", tint = WarmSand)
                         }
                     }
                 }
+
+                Text("Select Mode", color = WarmSand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                val modes = listOf(MatchType.BOT_1V1, MatchType.LOCAL_2P, MatchType.LOCAL_4P)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    modes.forEach { mode ->
+                        val active = selectedMatchType == mode
+                        Surface(
+                            color = if (active) BurnishedGold else EspressoCard,
+                            border = BorderStroke(1.dp, if (active) ChampagneGold else LeatherBorder),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.weight(1f).clickable { onSelectMatchType(mode) }
+                        ) {
+                            Text(
+                                text = when (mode) {
+                                    MatchType.BOT_1V1 -> "1v1 Bot"
+                                    MatchType.LOCAL_2P -> "2 Players"
+                                    MatchType.LOCAL_4P -> "4 Players"
+                                    else -> mode.label
+                                },
+                                color = if (active) Color(0xFF06301D) else WarmIvory,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp,
+                                modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp)
+                            )
+                        }
+                    }
+                }
+
+                Text("Game Rules", color = WarmSand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    GameVariant.entries.forEach { variant ->
+                        val active = selectedVariant == variant
+                        Surface(
+                            color = if (active) Color(0xFF2EE070) else EspressoCard,
+                            border = BorderStroke(1.dp, if (active) Color.White else LeatherBorder),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.weight(1f).clickable { onSelectVariant(variant) }
+                        ) {
+                            Text(
+                                text = variant.label,
+                                color = if (active) Color(0xFF042616) else WarmIvory,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp,
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
+                            )
+                        }
+                    }
+                }
+
+                Text("Entry Coins", color = WarmSand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(EntryStake.PRACTICE, EntryStake.LAHORE, EntryStake.KARACHI, EntryStake.ISLAMABAD).forEach { stake ->
+                        val active = selectedEntryStake == stake
+                        Surface(
+                            color = if (active) BurnishedGold else EspressoCard,
+                            border = BorderStroke(1.dp, if (active) ChampagneGold else LeatherBorder),
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.weight(1f).clickable { onSelectEntryStake(stake) }
+                        ) {
+                            Text(
+                                text = if (stake.coins == 0) "Free" else "${stake.coins}",
+                                color = if (active) Color(0xFF06301D) else WarmIvory,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 11.sp,
+                                modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)
+                            )
+                        }
+                    }
+                }
+
+                Button(
+                    onClick = onStart,
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2CE058), contentColor = Color(0xFF042616)),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().height(48.dp)
+                ) {
+                    Icon(Icons.Filled.PlayArrow, contentDescription = null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("START MATCH", fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+                }
             }
         }
+    }
+}
 
-        // Tabletop Material Selector
+@Composable
+private fun TeamSetupDialog(
+    selectedEntryStake: EntryStake,
+    vipTier: VipTier,
+    onSelectEntryStake: (EntryStake) -> Unit,
+    onDismiss: () -> Unit,
+    onStartLudoTeam: () -> Unit,
+    onStartJackarooTeam: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
         Card(
-            colors = CardDefaults.cardColors(containerColor = EspressoCard.copy(alpha = 0.90f)),
-            border = BorderStroke(1.dp, LeatherBorder),
-            shape = MaterialTheme.shapes.medium,
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 600.dp)
+            colors = CardDefaults.cardColors(containerColor = EspressoSurface),
+            border = BorderStroke(1.5.dp, ArcadePurpleBorder),
+            shape = RoundedCornerShape(22.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.lobby_surface_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    color = ChampagneGold
-                )
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TableSurface.entries.forEach { surf ->
-                        val active = surf == activeSurface
-                        Surface(
-                            color = if (active) BurnishedOak else EspressoSurface,
-                            border = BorderStroke(if (active) 1.5.dp else 1.dp, if (active) ChampagneGold else LeatherBorder),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("lobby_surface_${surf.key}")
-                                .clickable { onSelectSurface(surf) }
+                    Text("Team 2v2 Battle", color = ChampagneGold, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                        Icon(Icons.Filled.Close, contentDescription = "Close", tint = WarmSand)
+                    }
+                }
+                Text(
+                    text = "Partner across diagonal corners for shared team victory!",
+                    color = WarmSand,
+                    fontSize = 13.sp
+                )
+                Button(
+                    onClick = onStartLudoTeam,
+                    colors = ButtonDefaults.buttonColors(containerColor = ArcadePurpleStart, contentColor = Color.White),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().height(48.dp)
+                ) {
+                    Icon(Icons.Outlined.Groups, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Play Ludo Team (2v2)", fontWeight = FontWeight.ExtraBold)
+                }
+                Button(
+                    onClick = onStartJackarooTeam,
+                    colors = ButtonDefaults.buttonColors(containerColor = BurnishedGold, contentColor = Color(0xFF06301D)),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth().height(48.dp)
+                ) {
+                    Icon(Icons.Outlined.Style, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Play Jackaroo Team (2v2)", fontWeight = FontWeight.ExtraBold)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TournamentDialog(
+    onDismiss: () -> Unit,
+    onEnterTournament: (EntryStake) -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = EspressoSurface),
+            border = BorderStroke(1.5.dp, ArcadeGreenBorder),
+            shape = RoundedCornerShape(22.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Icon(Icons.Filled.EmojiEvents, contentDescription = null, tint = ChampagneGold)
+                        Text("Championship Cups", color = ChampagneGold, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    }
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                        Icon(Icons.Filled.Close, contentDescription = "Close", tint = WarmSand)
+                    }
+                }
+
+                listOf(
+                    Triple("Lahore Bronze Cup", "Entry: 500 • Prize: 2,000 Coins", EntryStake.LAHORE),
+                    Triple("Karachi Silver Cup", "Entry: 2,500 • Prize: 10,000 Coins", EntryStake.KARACHI),
+                    Triple("Pakistan Royal Cup", "Entry: 10,000 • Prize: 40,000 Coins", EntryStake.ISLAMABAD)
+                ).forEach { (title, sub, stake) ->
+                    Surface(
+                        color = EspressoCard,
+                        border = BorderStroke(1.dp, LeatherBorder),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth().clickable { onEnterTournament(stake) }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(4.dp)) {
+                            Column {
+                                Text(title, color = WarmIvory, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                Text(sub, color = ChampagneGold, fontSize = 11.sp)
+                            }
+                            Surface(color = Color(0xFF2CE058), shape = RoundedCornerShape(50)) {
                                 Text(
-                                    text = surf.label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (active) ChampagneGold else WarmSand,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
+                                    text = "JOIN",
+                                    color = Color(0xFF042616),
+                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 11.sp,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
                                 )
                             }
                         }
@@ -579,41 +764,193 @@ fun LobbyScreen(
                 }
             }
         }
+    }
+}
 
-        // Primary Start CTA
-        Button(
-            onClick = if (boardTab == LobbyBoardTab.LUDO) onStartMatch else onStartJackaroo,
-            colors = ButtonDefaults.buttonColors(
-                containerColor = EmeraldSeat,
-                contentColor = WarmIvory
-            ),
-            border = BorderStroke(1.5.dp, ChampagneGold),
-            shape = RoundedCornerShape(16.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 600.dp)
-                .height(58.dp)
-                .testTag(if (boardTab == LobbyBoardTab.LUDO) "start_match_button" else "start_jackaroo_button")
+@Composable
+private fun PrivateAndLocalDialog(
+    onDismiss: () -> Unit,
+    onShowToast: (String) -> Unit,
+    onStartLocal: (MatchType) -> Unit
+) {
+    val clipboard = LocalClipboardManager.current
+    var roomCode by remember { mutableStateOf("LD-${Random.nextInt(1000, 9999)}") }
+    var joinInput by remember { mutableStateOf("") }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = EspressoSurface),
+            border = BorderStroke(1.5.dp, ArcadeBlueBorder),
+            shape = RoundedCornerShape(22.dp),
+            modifier = Modifier.fillMaxWidth()
         ) {
-            Icon(
-                imageVector = Icons.Filled.PlayArrow,
-                contentDescription = null,
-                tint = ChampagneGold,
-                modifier = Modifier.size(26.dp)
-            )
-            Spacer(modifier = Modifier.size(8.dp))
-            Text(
-                text = if (boardTab == LobbyBoardTab.LUDO) {
-                    stringResource(R.string.lobby_launch_match)
-                } else {
-                    stringResource(R.string.lobby_launch_jackaroo)
-                },
-                style = MaterialTheme.typography.titleLarge,
-                color = WarmIvory,
-                fontWeight = FontWeight.Bold
-            )
-        }
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Private & Local Play", color = ChampagneGold, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                        Icon(Icons.Filled.Close, contentDescription = "Close", tint = WarmSand)
+                    }
+                }
 
-        Spacer(modifier = Modifier.height(8.dp))
+                // Create Private Room
+                Surface(
+                    color = EspressoCard,
+                    border = BorderStroke(1.dp, LeatherBorder),
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column {
+                            Text("Your Private Room Code", color = WarmSand, fontSize = 11.sp)
+                            Text(roomCode, color = ChampagneGold, fontWeight = FontWeight.ExtraBold, fontSize = 20.sp)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            IconButton(
+                                onClick = {
+                                    clipboard.setText(AnnotatedString(roomCode))
+                                    onShowToast("Room code $roomCode copied!")
+                                }
+                            ) {
+                                Icon(Icons.Outlined.ContentCopy, contentDescription = "Copy", tint = ChampagneGold)
+                            }
+                            Button(
+                                onClick = { onStartLocal(MatchType.LOCAL_2P) },
+                                colors = ButtonDefaults.buttonColors(containerColor = ArcadeBlueStart, contentColor = Color(0xFF042616)),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("Open", fontWeight = FontWeight.ExtraBold)
+                            }
+                        }
+                    }
+                }
+
+                // Join Room
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    OutlinedTextField(
+                        value = joinInput,
+                        onValueChange = { joinInput = it.uppercase().take(8) },
+                        placeholder = { Text("Enter Room Code", color = WarmSand.copy(alpha = 0.6f), fontSize = 12.sp) },
+                        singleLine = true,
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = WarmIvory,
+                            unfocusedTextColor = WarmIvory,
+                            focusedBorderColor = ChampagneGold,
+                            unfocusedBorderColor = LeatherBorder
+                        ),
+                        modifier = Modifier.weight(1f)
+                    )
+                    Button(
+                        onClick = {
+                            if (joinInput.isBlank()) {
+                                onShowToast("Please enter a room code first")
+                            } else {
+                                onShowToast("Joining table $joinInput…")
+                                onStartLocal(MatchType.LOCAL_2P)
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(containerColor = BurnishedGold, contentColor = Color(0xFF06301D)),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Text("Join", fontWeight = FontWeight.ExtraBold)
+                    }
+                }
+
+                HorizontalDivider(color = LeatherBorder)
+                Text("Local Pass & Play", color = WarmSand, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { onStartLocal(MatchType.LOCAL_2P) },
+                        border = BorderStroke(1.dp, ChampagneGold),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("2P Local", color = WarmIvory, fontWeight = FontWeight.Bold)
+                    }
+                    OutlinedButton(
+                        onClick = { onStartLocal(MatchType.LOCAL_4P) },
+                        border = BorderStroke(1.dp, ChampagneGold),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("4P Local", color = WarmIvory, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun LeagueLeaderboardDialog(
+    profile: PlayerProfile,
+    leagueRank: Int,
+    globalRankText: String,
+    onDismiss: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = EspressoSurface),
+            border = BorderStroke(1.5.dp, ChampagneGold),
+            shape = RoundedCornerShape(22.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("League & Global Rank", color = ChampagneGold, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(32.dp)) {
+                        Icon(Icons.Filled.Close, contentDescription = "Close", tint = WarmSand)
+                    }
+                }
+
+                Surface(
+                    color = EspressoCard,
+                    border = BorderStroke(1.dp, ChampagneGold.copy(alpha = 0.6f)),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text("You (${profile.displayName})", color = WarmIvory, fontWeight = FontWeight.Bold)
+                        Text("League No.$leagueRank • $globalRankText", color = ChampagneGold, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+                    }
+                }
+
+                listOf(
+                    Triple("1. Hamza_PK", "Emerald Master", "142 Wins"),
+                    Triple("2. Zara_LudoQueen", "Royal Grand", "118 Wins"),
+                    Triple("3. Bilal_786", "Gold Baron", "96 Wins"),
+                    Triple("4. Ayesha_Pro", "Silver Knight", "74 Wins")
+                ).forEach { (name, tier, wins) ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column {
+                            Text(name, color = WarmIvory, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                            Text(tier, color = WarmSand, fontSize = 11.sp)
+                        }
+                        Text(wins, color = Color(0xFF47E598), fontWeight = FontWeight.Bold, fontSize = 13.sp)
+                    }
+                }
+            }
+        }
     }
 }
